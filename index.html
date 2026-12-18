@@ -40,9 +40,11 @@ p{margin:.5em 0}
 header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
 .brand{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:1.05rem;margin-right:auto}
-nav.tabs{display:flex;gap:4px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.ent details{border-bottom:1px solid var(--line);padding-bottom:6px}.ent summary{flex-wrap:wrap;gap:2px 6px}.ent ol li,.ent ul li{margin:6px 0}
 nav.tabs button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid transparent;background:none;color:var(--ink);font:inherit;font-size:.95rem;cursor:pointer}
 nav.tabs button[aria-current=page]{background:var(--chip-on);color:var(--chip-on-ink)}
+@media (max-width:520px){header.top .wrap{flex-wrap:wrap}nav.tabs{width:100%;justify-content:space-between}nav.tabs button{padding:6px 8px;font-size:.9rem}}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.doll:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
@@ -163,6 +165,7 @@ textarea.copy{min-height:180px;font-size:14px}
   <nav class="tabs" aria-label="Seções">
     <button data-act="tab" data-tab="constelar">Constelar</button>
     <button data-act="tab" data-tab="entender">Entender</button>
+    <button data-act="tab" data-tab="praticas">Práticas</button>
     <button data-act="tab" data-tab="diario">Diário</button>
   </nav>
 </div></header>
@@ -229,34 +232,37 @@ const QCOMUM = {id:'excl_comum',t:'Há na família alguém esquecido, excluído 
 const TEMAS = [
   {id:'dinheiro',nome:'Dinheiro e prosperidade',c:'#c8932c',sub:'falta, dívidas, não conseguir guardar',temaLabel:'Dinheiro',exQ:'Por que o dinheiro não fica comigo?',
    reps:['eu',{k:'tema',label:'Dinheiro'},'mae','pai'],
-   ctx:'Na leitura de Bert Hellinger, a relação com o dinheiro e o sucesso costuma ser vista junto com o jeito como tomamos a vida dos pais, em especial da mãe (ele dizia que "o sucesso tem o rosto da mãe"). Também se olha para quem perdeu tudo, heranças injustas e quem foi prejudicado: às vezes alguém não se permite ter mais por lealdade a quem não teve.',
+   ctx:'Na leitura de Bert Hellinger, a relação com o dinheiro e o sucesso costuma ser vista junto com o jeito como tomamos a vida dos pais, em especial da mãe (ele dizia que "o sucesso tem o rosto da mãe"). Também se olha para quem perdeu tudo, heranças injustas e quem foi prejudicado: às vezes alguém não se permite ter mais por lealdade a quem não teve. Outra ideia dele: o que recebemos dos pais não se devolve a eles, se passa adiante, e quem tenta "pagar" aos pais costuma ficar preso. O dinheiro, nessa visão, fica com quem o respeita e o usa a serviço da vida.',
    qs:[
     {id:'perdeu',t:'Alguém da família perdeu tudo, faliu ou viveu muita pobreza?',sim:[{k:'x',label:'Quem perdeu tudo',cat:'ancestral'}]},
     {id:'heranca',t:'Houve herança disputada, injusta, ou alguém deixado de fora dela?',sim:[{k:'x',label:'Quem ficou sem a herança',cat:'excluido'}]},
     {id:'mae_dif',t:'Você sente dificuldade de receber da sua mãe, ou de reconhecer o que veio dela?',flag:'mae_dificil'},
-    {id:'prejud',t:'Alguém na família ganhou dinheiro às custas de outras pessoas (ou se fala isso)?',sim:[{k:'x',label:'Os prejudicados',cat:'excluido'}]}
+    {id:'prejud',t:'Alguém na família ganhou dinheiro às custas de outras pessoas (ou se fala isso)?',sim:[{k:'x',label:'Os prejudicados',cat:'excluido'}]},
+    {id:'separ_mae',t:'Bem pequeno(a), você ficou longe da sua mãe por um tempo (hospital, doença dela, cuidado por outras pessoas)?',flag:'mov_interrompido'}
    ],
    frases:['Querida mãe, eu tomo a vida de você, com tudo o que veio junto, pelo preço que custou a você.','Eu honro quem teve pouco. E, em sua honra, eu me permito ter mais.','O que foi da sua vida fica com você. Eu faço algo bom com o que é meu.'],
-   exerc:'Por sete dias, a cada dinheiro que receber (salário, troco, um presente), diga por dentro "obrigado(a), eu tomo". Anote à noite o que sentiu ao receber.'},
+   exerc:'Por sete dias, a cada dinheiro que receber (salário, troco, um presente), diga por dentro "obrigado(a), eu tomo". Anote à noite o que sentiu ao receber. Se quiser ir além, veja a prática "Braços em direção à mãe" na aba Práticas.'},
   {id:'relacionamento',nome:'Relacionamento amoroso',c:'#c0667a',sub:'escolhas, brigas, ficar só',temaLabel:'O relacionamento',exQ:'Por que meus relacionamentos não dão certo?',
    reps:['eu','mae','pai'],
-   ctx:'A constelação olha para o casal como dois iguais, com equilíbrio entre dar e receber, e para o lugar dos relacionamentos anteriores: um parceiro anterior que não foi reconhecido pode continuar "ocupando lugar". Quando um filho assume o papel de confidente ou de parceiro de um dos pais, isso costuma ser lido como algo que dificulta ficar disponível para o próprio par.',
+   ctx:'A constelação olha para o casal como dois iguais, com equilíbrio entre dar e receber, e para o lugar dos relacionamentos anteriores: um parceiro anterior que não foi reconhecido pode continuar "ocupando lugar". Quando um filho assume o papel de confidente ou de parceiro de um dos pais, isso costuma ser lido como algo que dificulta ficar disponível para o próprio par. Hellinger também fala do "ponto de encontro no meio": cada um deixa um pouco da família de origem e os dois constroem algo que é dos dois, e não a casa de um só.',
    qs:[
     {id:'atual',t:'Você está em um relacionamento agora?',sim:['parceiro'],nao:[{k:'tema',label:'O relacionamento que desejo'}],ns:[{k:'tema',label:'O relacionamento'}]},
     {id:'anterior',t:'Você (ou seu par) teve um relacionamento importante antes: casamento, noivado, grande amor?',sim:['ex']},
     {id:'confidente',t:'Na infância, você se sentia confidente, protetor(a) ou "parceiro(a)" de um dos pais?',flag:'parentificacao'},
-    {id:'pais_sep',t:'Seus pais se separaram, ou um deles ficou sozinho ou foi deixado?',flag:'pais_separados'}
+    {id:'pais_sep',t:'Seus pais se separaram, ou um deles ficou sozinho ou foi deixado?',flag:'pais_separados'},
+    {id:'separ_mae',t:'Bem pequeno(a), você ficou longe da sua mãe por um tempo (hospital, doença dela, cuidado por outras pessoas)?',flag:'mov_interrompido'}
    ],
    frases:['Você é meu par e eu sou o seu. Eu tomo você como você é.','Ao que veio antes de mim, eu dou um lugar. Agora eu estou aqui.','O que é entre vocês, meus pais, eu deixo com vocês. Eu sou apenas o filho(a).'],
    exerc:'Escreva duas listas curtas: o que você dá na relação e o que você recebe. Observe, sem julgar, onde o equilíbrio pende. Escolha um gesto pequeno para equilibrar.'},
   {id:'carreira',nome:'Trabalho e carreira',c:'#3f6b8a',sub:'travas, vocação, reconhecimento',temaLabel:'Trabalho',exQ:'O que me impede de crescer no trabalho?',
    reps:['eu',{k:'tema',label:'Trabalho'},'pai','mae'],
-   ctx:'Na leitura sistêmica, o pai costuma representar a força para ir para o mundo e trabalhar. Quando o pai foi ausente, excluído ou desvalorizado em casa, o filho pode ter mais dificuldade de tomar essa força. Também se olha para vocações que alguém da família não pôde seguir, e para o impulso de "fazer pelos pais" o que eles não fizeram.',
+   ctx:'Na leitura sistêmica, o pai costuma representar a força para ir para o mundo e trabalhar. Quando o pai foi ausente, excluído ou desvalorizado em casa, o filho pode ter mais dificuldade de tomar essa força. Também se olha para vocações que alguém da família não pôde seguir, e para o impulso de "fazer pelos pais" o que eles não fizeram. Nos textos dele aparece ainda a ideia de "ganhar deixando": às vezes um projeto que só traz preocupação, peso no corpo e alívio quando você imagina largá-lo está pedindo para ser deixado, e isso abre espaço para outro.',
    qs:[
     {id:'vocacao',t:'Alguém da família foi impedido de seguir a própria vocação ou sonho?',sim:[{k:'x',label:'Quem não pôde seguir seu caminho',cat:'ancestral'}]},
     {id:'compensar',t:'Você sente que precisa "fazer melhor" ou realizar o que seu pai ou sua mãe não realizou?',flag:'compensar'},
     {id:'pai_aus',t:'Seu pai foi ausente, excluído ou desvalorizado em casa?',flag:'pai_ausente'},
-    {id:'objetivo',t:'Você tem um objetivo claro que quer alcançar?',sim:['objetivo']}
+    {id:'objetivo',t:'Você tem um objetivo claro que quer alcançar?',sim:['objetivo']},
+    {id:'separ_mae',t:'Bem pequeno(a), você ficou longe da sua mãe por um tempo (hospital, doença dela, cuidado por outras pessoas)?',flag:'mov_interrompido'}
    ],
    frases:['Querido pai, eu tomo a sua força. Com ela eu vou para o mundo.','Eu faço o meu trabalho, do meu jeito, e você continua sendo o meu pai.','O que você não pôde viver, eu respeito. Eu sigo o meu caminho.'],
    exerc:'Antes de começar o trabalho por três dias, imagine seu pai e sua mãe atrás de você, um de cada lado. Dê um passo à frente e comece. Anote se algo muda no dia.'},
@@ -341,6 +347,18 @@ const TEMAS = [
    ],
    frases:['Eu escolho, e assumo as consequências.','Eu deixo com respeito o caminho que não sigo.'],
    exerc:'Passe um dia inteiro "como se" tivesse escolhido a opção A, e outro dia "como se" tivesse escolhido a B. Anote como o corpo responde em cada um.'},
+  {id:'crianca',nome:'Criança interior',c:'#c07a45',sub:'crenças antigas, reações fortes',temaLabel:'',exQ:'Por que reajo tão forte quando sou criticado(a)?',
+   reps:['eu',{k:'x',label:'Minha criança-sombra',cat:'elemento'},{k:'x',label:'Minha criança-sol',cat:'elemento'},'mae','pai'],
+   ctx:'Este tema usa outra lente, da psicologia popular, e não a de Hellinger: o livro "Acolhendo sua criança interior", de Stefanie Stahl. A ideia é que guardamos da infância crenças sobre nós mesmos (a "criança-sombra", com frases como "não sou bem-vindo(a)" ou "preciso me adaptar") e também alegria e recursos (a "criança-sol"). Quando algo toca uma ferida antiga, reagimos com estratégias de proteção: agradar, controlar, fugir, atacar. Aqui você coloca as duas no campo, com seus pais, e observa a distância entre elas e você, o adulto de hoje.',
+   qs:[
+    {id:'conexao',t:'Na infância, faltou sentir que você era bem-vindo(a) e podia contar com alguém?',flag:'nec_conexao'},
+    {id:'autonomia',t:'Você precisava se adaptar muito, ou tinha pouco espaço para decidir e dizer não?',flag:'nec_autonomia'},
+    {id:'prazer',t:'Em casa, brincar, descansar ou ter prazer era visto como algo errado?',flag:'nec_prazer'},
+    {id:'valor',t:'Você sentia que só tinha valor quando ia bem, ajudava ou não dava trabalho?',flag:'nec_valor'},
+    {id:'reage',t:'Hoje você reage forte demais a certas situações, e depois pensa "por que fiz isso"?',flag:'gatilho'}
+   ],
+   frases:['Eu vejo você, pequeno(a). Agora eu sou o adulto e cuido de nós.','Você é bem-vindo(a) e pode ser como é.','Aquilo foi naquela época. Hoje eu tenho outras saídas.'],
+   exerc:'Quando notar uma reação forte nesta semana, pare e pergunte: "quantos anos eu sinto que tenho agora?". Imagine o adulto de hoje sentado ao lado dessa criança e dizendo uma frase de conforto. Anote a crença que apareceu (ex.: "não sou suficiente") e uma frase mais justa sobre você.'},
   {id:'outro',nome:'Outro tema',c:'#8a7a66',sub:'escreva o seu',temaLabel:'O tema',exQ:'Escreva a sua questão',
    reps:['eu',{k:'tema',label:'O tema'}],
    ctx:'Qualquer tema pode ser olhado com as mesmas lentes: quem pertence, quem veio antes, e se o dar e receber está equilibrado.',
@@ -365,6 +383,12 @@ const FLAGS = {
   sintoma_data:{ordem:'Pertencimento',titulo:'O sintoma e uma data',texto:'Quando um sintoma começa perto de uma perda ou data marcante, a pergunta sistêmica é para quem ou para o quê ele leva o olhar.',frases:[]},
   nao_pertence:{ordem:'Pertencimento',titulo:'Nem lá nem aqui',texto:'Não se sentir em casa em lugar nenhum é comum em famílias que migraram sem despedida. Honrar a origem costuma abrir espaço para pertencer ao lugar novo.',frases:['Eu pertenço a lá, e também pertenço a aqui.']},
   fundador:{ordem:'Hierarquia',titulo:'A origem da empresa',texto:'Em organizações, quem fundou tem precedência. Quando essa história é esquecida, a constelação organizacional costuma ver o sistema sem chão.',frases:['Eu reconheço quem começou isto.']},
+  mov_interrompido:{ordem:'Hierarquia',titulo:'Um movimento em direção à mãe que foi interrompido',texto:'Hellinger descreve que uma separação cedo da mãe pode deixar o movimento da criança em direção a ela pela metade. Mais tarde, o adulto às vezes trava quando chega perto do que deseja (uma pessoa, um sucesso) e recua. A imagem de solução é refazer esse caminho em passos pequenos, devagar, até chegar. Veja a prática "Braços em direção à mãe".',frases:['Mamãe, por favor.','Agora eu chego, devagar.','Eu tomo de você.']},
+  nec_conexao:{ordem:'Criança interior',titulo:'Necessidade de conexão',texto:'Na lente de Stefanie Stahl, quando a criança não se sente bem-vinda ou segura, pode guardar crenças como "não sou bem-vindo(a)" ou "estou sozinho(a)". No adulto, isso aparece como medo de ser deixado ou como dificuldade de confiar.',frases:['Você é bem-vindo(a). Eu fico com você.']},
+  nec_autonomia:{ordem:'Criança interior',titulo:'Necessidade de autonomia',texto:'Quando a criança precisou se adaptar demais, pode guardar crenças como "preciso me ajustar" ou "não posso dizer não". No adulto, isso costuma aparecer como dificuldade de pôr limites, ou o contrário: controlar tudo para não ser controlado(a).',frases:['Você pode dizer não. Você pode querer o que quer.']},
+  nec_prazer:{ordem:'Criança interior',titulo:'Necessidade de prazer',texto:'Se brincar e descansar eram mal vistos, a criança pode ter aprendido que só vale o esforço. No adulto, isso aparece como culpa ao descansar ou como busca de alívio em excesso (comida, tela, compras).',frases:['Você pode brincar. Descansar também é bom.']},
+  nec_valor:{ordem:'Criança interior',titulo:'Necessidade de reconhecimento',texto:'Quando o valor parecia depender de ir bem ou de ajudar, a criança pode guardar crenças como "não sou suficiente". No adulto, isso aparece como perfeccionismo, medo de crítica ou necessidade de agradar.',frases:['Você é suficiente como é.']},
+  gatilho:{ordem:'Criança interior',titulo:'Reações maiores que a situação',texto:'Para Stahl, uma reação muito forte a algo pequeno costuma ser a criança-sombra reagindo a uma ferida antiga, e não o adulto respondendo ao que acontece agora. O primeiro passo é perceber isso enquanto acontece, sem se julgar. Veja "Ponte afetiva" e "Fato e interpretação" na aba Práticas.',frases:['Aquilo foi naquela época. Hoje eu tenho outras saídas.']},
   pai_mae_falecido:{ordem:'Pertencimento',titulo:'Um dos pais já partiu',texto:'Na constelação, quem morreu continua no sistema. Dá para olhar para ele ou ela, agradecer, e seguir.',frases:['Você partiu, e continua sendo meu pai/minha mãe. Obrigado(a).']}
 };
 
@@ -862,8 +886,43 @@ function entenderHTML(){
   <tr><td>Tomar</td><td>Receber dos pais a vida como ela veio, sem exigir que fosse diferente.</td></tr></table>
   <h3>Formatos</h3>
   <p><b>Em grupo:</b> pessoas representam os membros da família e relatam o que sentem nos lugares. <b>Individual com bonecos:</b> figuras sobre uma mesa, como aqui. <b>Âncoras no chão:</b> folhas de papel no piso, e você pisa em cada lugar. <b>Na água:</b> figuras que flutuam numa bacia e se movem com a água; aqui o modo Água só muda o fundo, quem move é você.</p>
-  <h3>De onde vem a base deste protótipo</h3>
-  <p>Do material público geral sobre a constelação de Hellinger (obras como "Ordens do Amor" e "A Simetria Oculta do Amor") e das frases de solução mais difundidas. As suas apostilas e livros entram depois, para ampliar e corrigir esta base.</p></div>`;
+  <h3>Duas consciências</h3>
+  <p>Hellinger distingue a <b>consciência pessoal</b>, que sentimos como culpa ou inocência e que nos mantém ligados ao nosso grupo, de uma <b>consciência coletiva</b> do sistema, que não sentimos. Esta segunda zela para que todos tenham o mesmo direito de pertencer, dá precedência a quem veio antes e, quando alguém é excluído, faz com que outro, mais tarde, o represente. Ela não julga entre bom e mau. Por isso, nessa leitura, alguém pode "seguir" o destino de um excluído sem saber.</p>
+  <h3>Pagar com sofrimento</h3>
+  <p>Outra ideia que aparece nos livros: diante de uma culpa, a pessoa às vezes se prejudica para "pagar", e isso não ajuda ninguém. O movimento proposto é olhar para quem foi prejudicado, reconhecer o que aconteceu e fazer algo bom em seu nome.</p>
+  <h3>Os círculos do amor</h3>
+  <p>Hellinger descreve o amor em círculos que se ampliam: amar e tomar os pais; tomar o que recebemos e passar adiante aos filhos ou a outros; dar e receber em equilíbrio entre iguais; reconhecer que cada pessoa é como é, guiada por algo maior; e, por último, um amor que olha para todos do mesmo modo, sem separar os bons dos maus.</p>
+  <h3>Criança-sombra e criança-sol</h3>
+  <p>Uma lente diferente, de Stefanie Stahl, usada no tema "Criança interior". Ela parte de quatro necessidades básicas da infância: <b>conexão</b>, <b>autonomia</b>, <b>prazer</b> e <b>reconhecimento</b>. Quando faltam, a criança forma crenças negativas sobre si (a criança-sombra). Para não sentir essa dor, o adulto usa estratégias de proteção, como agradar a todos, controlar, se fazer de vítima, fugir, atacar, buscar poder ou se refugiar em vícios. A criança-sol guarda o outro lado: alegria, curiosidade, recursos. O trabalho proposto é o adulto perceber quem está reagindo e cuidar da criança-sombra, em vez de deixá-la no comando.</p>
+  <h3>Base de leitura</h3>
+  <p>Este app foi escrito com minhas palavras, a partir das ideias destes livros que você enviou (nenhum trecho foi copiado):</p>
+  <ul>
+   <li><b>Bert Hellinger, "Ordens do sucesso"</b>: o sucesso e a mãe, o movimento interrompido, tomar e passar adiante, o ponto de encontro no meio.</li>
+   <li><b>Bert Hellinger, "Meditações"</b>: obrigado, por favor, sim; ganhar deixando; olhar os pais de baixo; o próprio lugar.</li>
+   <li><b>Bert Hellinger, "O essencial é simples"</b>: as duas consciências, a criança que permanece criança diante dos pais.</li>
+   <li><b>Bert Hellinger, "A verdade em movimento"</b>: pagar com sofrimento, os círculos do amor.</li>
+   <li><b>Stefanie Stahl, "Acolhendo sua criança interior"</b>: criança-sombra e criança-sol, as quatro necessidades, as estratégias de proteção e os exercícios da aba Práticas.</li>
+  </ul>
+  <p class="small mute">Também entram ideias gerais e públicas sobre a constelação, como as três ordens do amor.</p></div>`;
+}
+const PRATICAS = [
+ {t:'Obrigado, por favor, sim',f:'Hellinger, Meditações',d:'Três palavras curtas para olhar os pais.',p:['Sente-se, feche os olhos e imagine sua mãe à sua frente.','Diga por dentro "obrigado(a)", pela vida, do jeito que ela veio. Espere até sentir algo.','Diga "por favor", como uma criança pequena que pede. Observe se é fácil ou difícil.','Diga "sim": a ela como ela é, e a você como filho(a) dela.','Repita tudo com seu pai. Para o par, a ordem sugerida é outra: sim, por favor, obrigado.']},
+ {t:'Braços em direção à mãe',f:'Hellinger, Ordens do sucesso',d:'Para quando você trava perto do que deseja e recua.',p:['Imagine sua mãe a alguns passos de você, e você pequeno(a).','Note o que acontece no corpo quando pensa em ir até ela: o peito, os ombros, a respiração.','Dê um passo pequeno por dentro (ou de verdade, no chão). Pare. Respire. Espere a próxima onda de vontade.','Siga assim, devagar, até chegar. Se doer, pare e fique só respirando; não force.','Quando chegar, deixe-se receber. Depois imagine o seu objetivo do outro lado e faça o mesmo caminho até ele.']},
+ {t:'Tomar e passar adiante',f:'Hellinger, Ordens do sucesso e O essencial é simples',d:'Sair da conta com os pais.',p:['Escreva o que você recebeu dos seus pais, inclusive o que foi difícil e o que veio pela metade.','Escreva o que você sente que "deve" a eles.','Leia a segunda lista e diga: "isto eu não pago de volta; eu passo adiante".','Escolha uma forma concreta de passar adiante nesta semana: a um filho, a um aluno, a alguém que precisa.']},
+ {t:'Olhar os pais de baixo',f:'Hellinger, Meditações e O essencial é simples',d:'Para quando você se sente maior ou melhor que eles.',p:['Imagine seus pais de pé à sua frente e você pequeno(a), olhando para cima.','Perceba se existe crítica, pena ou vontade de salvá-los. Só note.','Diga: "vocês são os grandes, eu sou o pequeno. O que é de vocês fica com vocês".','Observe se o corpo fica mais leve ou mais pesado ao deixar o peso deles com eles.']},
+ {t:'Ganhar deixando',f:'Hellinger, Meditações',d:'Para um projeto, plano ou meta que só pesa.',p:['Pense no projeto. Note três sinais: muita preocupação ou obstáculos, pressão no peito ou nos ombros, e alívio ao imaginar largá-lo.','Se os três aparecem, imagine-se dizendo a ele: "obrigado(a) pelo que você me ensinou; eu deixo você ir".','Respire e observe para onde o olhar vai depois. Às vezes aparece outro caminho.','Não decida nada no mesmo dia. Volte a isso em dois ou três dias.']},
+ {t:'Ponte afetiva',f:'Stefanie Stahl, Acolhendo sua criança interior',d:'Achar a origem de uma reação forte.',p:['Lembre uma situação recente em que você reagiu forte demais.','Sinta de novo o que sentiu, só por um momento, e localize no corpo.','Pergunte: "quando, na infância, eu já senti isso?". Deixe vir uma cena, sem forçar.','Anote a crença que parece estar ali (ex.: "ninguém me ouve") e reconheça: "isso é de antes".']},
+ {t:'O adulto consola a criança-sombra',f:'Stefanie Stahl, Acolhendo sua criança interior',d:'Cuidar, em vez de reagir.',p:['Imagine você criança, triste ou com medo, sentada num lugar seguro.','Agora imagine o adulto de hoje chegando e sentando ao lado.','O adulto diz o que a criança precisava ouvir: "você é bem-vinda", "você não está sozinha", "você é suficiente".','Fique um pouco com essa imagem. Depois volte ao dia, levando a criança com você.']},
+ {t:'Três posições da percepção',f:'Stefanie Stahl, Acolhendo sua criança interior',d:'Ver um conflito de outro jeito.',p:['Posição 1: lembre o conflito do seu lugar, com o que você sentiu e pensou.','Posição 2: mude de cadeira e imagine-se no lugar da outra pessoa. O que ela sente e quer?','Posição 3: levante e olhe as duas cadeiras de fora, como alguém neutro e gentil.','Volte ao seu lugar e note o que mudou na forma de ver.']},
+ {t:'Ancorar a criança-sol',f:'Stefanie Stahl, Acolhendo sua criança interior',d:'Lembrar o seu lado leve e cheio de recursos.',p:['Lembre um momento em que você se sentiu leve, curioso(a) ou forte, em qualquer idade.','Aumente a lembrança: cores, sons, a postura do corpo.','Escolha um gesto pequeno (encostar o polegar no indicador, por exemplo) e faça-o no auge da sensação.','Use o gesto em dias difíceis para lembrar que esse lado também é seu.']},
+ {t:'Fato e interpretação',f:'Stefanie Stahl, Acolhendo sua criança interior',d:'Separar o que aconteceu do que você concluiu.',p:['Escreva a situação em duas colunas.','Coluna 1, fato: só o que uma câmera teria gravado ("ele não respondeu a mensagem").','Coluna 2, interpretação: o que você concluiu ("ele não liga para mim").','Pergunte se a interpretação vem da criança-sombra e escreva uma outra explicação possível.']}
+];
+function praticasHTML(){
+  return `<div class="ent"><h1>Práticas</h1>
+  <p>Exercícios curtos para fazer sozinho(a), com calma. Cada um foi reescrito com minhas palavras a partir das ideias dos livros indicados. Faça um por vez e anote no Diário o que perceber.</p>
+  <div class="aviso"><strong>Cuidado</strong>Se uma prática trouxer algo forte demais, pare, respire e volte para o dia. Se a dor continuar ou houver vontade de se machucar, ligue para o CVV, 188 (24 horas, gratuito), ou procure a UBS ou o CAPS da sua cidade. Estas práticas não substituem terapia.</div>
+  ${PRATICAS.map(x => `<details><summary><b>${esc(x.t)}</b> · <span class="mute">${esc(x.d)}</span></summary><ol>${x.p.map(y => `<li>${esc(y)}</li>`).join('')}</ol><p class="small mute">Base: ${esc(x.f)}.</p></details>`).join('')}
+  </div>`;
 }
 function diarioHTML(){
   const lista = store.get(K_DIARIO) || [];
@@ -1074,6 +1133,7 @@ function render(scrollTop){
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
   const m = $('#main');
   if (S.tab === 'entender') m.innerHTML = entenderHTML();
+  else if (S.tab === 'praticas') m.innerHTML = praticasHTML();
   else if (S.tab === 'diario') m.innerHTML = diarioHTML();
   else if (S.stop) m.innerHTML = V.apoio();
   else m.innerHTML = prog() + (V[S.step] || V.inicio)();
