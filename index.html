@@ -41,6 +41,8 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1p
 header.top .wrap{display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
 .brand{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:1.05rem;margin-right:auto}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.copia{margin:14px 0}.copia h3{margin:0 0 6px}.copia .alerta{color:var(--acc);font-weight:600}label.btn{display:inline-flex;align-items:center}
+.reps .figsel{width:auto;max-width:11em;padding:6px 8px;font-size:14px}
 .ent details{border-bottom:1px solid var(--line);padding-bottom:6px}.ent summary{flex-wrap:wrap;gap:2px 6px}.ent ol li,.ent ul li{margin:6px 0}
 nav.tabs button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid transparent;background:none;color:var(--ink);font:inherit;font-size:.95rem;cursor:pointer}
 nav.tabs button[aria-current=page]{background:var(--chip-on);color:var(--chip-on-ink)}
@@ -81,7 +83,7 @@ label input,label textarea,label select{margin-top:6px;font-weight:400}
 .tema[aria-pressed=true]{background:var(--chip-on);color:var(--chip-on-ink)}
 .tema[aria-pressed=true] span{color:inherit;opacity:.8}
 .reps{list-style:none;padding:0;margin:10px 0}
-.reps li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.reps li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .reps li input{flex:1;min-width:0;margin:0}
 .sw{width:22px;height:22px;flex:0 0 22px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -184,10 +186,23 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
-const K_ATUAL = 'autoconst.atual.v1', K_DIARIO = 'autoconst.diario.v1';
+const K_ATUAL = 'autoconst.atual.v1', K_DIARIO = 'autoconst.diario.v1', K_COPIA = 'autoconst.copia.v1';
 
 const CORES = {eu:'#d99a2b',pai:'#3f6b8a',mae:'#b5532f',ancestral:'#8a7a66',parceiro:'#c0667a',ex:'#8e7aa0',filho:'#4e9a8a',irmao:'#6d8f4e',morto:'#6b645d',excluido:'#9a958c',elemento:'#2f6b5a',tema:'#7a3e2b'};
 const TAM = {filho:.8,irmao:.92,elemento:.9,tema:.95};
+const FIGS = {homem:{n:'Homem',s:1}, mulher:{n:'Mulher',s:1}, pessoa:{n:'Adulto sem gênero',s:1}, menino:{n:'Menino',s:.74}, menina:{n:'Menina',s:.74}, crianca:{n:'Criança sem gênero',s:.74}, bebe:{n:'Bebê',s:.52}, forma:{n:'Forma (não é pessoa)',s:0}};
+function figPadrao(k, cat, label){
+  if (['pai','avop','avom'].includes(k)) return 'homem';
+  if (['mae','avap','avam'].includes(k)) return 'mulher';
+  if (k === 'naonasc') return 'bebe';
+  if (cat === 'pai') return 'homem';
+  if (cat === 'mae') return 'mulher';
+  if (cat === 'filho') return 'crianca';
+  if (cat === 'elemento' || cat === 'tema') return /criança/i.test(label || '') ? 'crianca' : 'forma';
+  return 'pessoa';
+}
+function figDe(o){ return (o && FIGS[o.fig]) ? o.fig : figPadrao(o && o.k, o && o.cat, o && o.label); }
+function escala(o){ const f = FIGS[figDe(o)]; return f.s || TAM[o.cat] || 1; }
 const CATNOME = {eu:'Você',pai:'Pai',mae:'Mãe',ancestral:'Antepassado',parceiro:'Parceiro(a)',ex:'Ex',filho:'Filho(a)',irmao:'Irmão/irmã',morto:'Quem partiu',excluido:'Excluído(a) ou esquecido(a)',elemento:'Elemento',tema:'Tema'};
 
 const LIB = [
@@ -411,14 +426,27 @@ const uid = () => 'u' + (S.uidn++) + Math.random().toString(36).slice(2, 5);
 function save(){ store.set(K_ATUAL, Object.assign({}, S, {hist: S.hist.slice(-15)})); }
 
 /* ---------- desenho dos bonecos ---------- */
-function shape(cat){
+function shape(cat, fig){
   const c = CORES[cat] || '#888';
+  fig = FIGS[fig] ? fig : figPadrao(null, cat, '');
   const ghost = cat === 'morto' || cat === 'excluido';
   const dash = ghost ? ' stroke-dasharray="7 5"' : '';
   const st = ' stroke="#00000066" stroke-width="3"';
-  if (cat === 'elemento') return `<rect x="-26" y="-20" width="52" height="46" rx="9" fill="${c}"${st}/><polygon points="0,-42 -12,-20 12,-20" fill="${c}"${st}/>`;
-  if (cat === 'tema') return `<polygon points="0,-28 30,2 0,32 -30,2" fill="${c}"${st}/><polygon points="0,-46 -10,-26 10,-26" fill="${c}"${st}/>`;
-  return `<g fill-opacity="${ghost ? .55 : 1}"><ellipse cx="0" cy="9" rx="35" ry="17" fill="${c}"${st}${dash}/><circle cx="0" cy="3" r="16" fill="${c}"${st}${dash}/><polygon points="0,-38 -10,-13 10,-13" fill="${c}"${st}/>${cat === 'eu' ? '<circle cx="0" cy="3" r="6" fill="#fff"/>' : ''}</g>`;
+  if (fig === 'forma'){
+    if (cat === 'tema') return `<polygon points="0,-28 30,2 0,32 -30,2" fill="${c}"${st}/><polygon points="0,-46 -10,-26 10,-26" fill="${c}"${st}/>`;
+    return `<g fill-opacity="${ghost ? .55 : 1}"><rect x="-26" y="-20" width="52" height="46" rx="9" fill="${c}"${st}${dash}/><polygon points="0,-42 -12,-20 12,-20" fill="${c}"${st}/></g>`;
+  }
+  const kid = fig === 'menino' || fig === 'menina' || fig === 'crianca';
+  const hr = kid ? 19 : 16;
+  const nariz = `<polygon points="0,-${hr + 22} -10,-${hr - 3} 10,-${hr - 3}" fill="${c}"${st}/>`;
+  const eu = cat === 'eu' ? `<circle cx="0" cy="3" r="6" fill="#fff"/>` : '';
+  const cabeca = `<circle cx="0" cy="3" r="${hr}" fill="${c}"${st}${dash}/>`;
+  let corpo, extra = '';
+  if (fig === 'homem' || fig === 'menino') corpo = `<rect x="-36" y="-8" width="72" height="32" rx="8" fill="${c}"${st}${dash}/>`;
+  else if (fig === 'mulher' || fig === 'menina'){ corpo = `<circle cx="0" cy="9" r="34" fill="${c}" fill-opacity=".55"${st}${dash}/><ellipse cx="0" cy="8" rx="25" ry="13" fill="${c}"${st}${dash}/>`; extra = `<path d="M-${hr - 1},6 A${hr - 1},${hr - 1} 0 0 0 ${hr - 1},6 L${hr - 4},${hr + 9} Q0,${hr + 15} -${hr - 4},${hr + 9} Z" fill="#2a231e" fill-opacity=".5"/>`; }
+  else if (fig === 'bebe') return `<g fill-opacity="${ghost ? .55 : 1}"><ellipse cx="0" cy="12" rx="24" ry="20" fill="${c}"${st}${dash}/><circle cx="0" cy="-4" r="18" fill="${c}"${st}${dash}/><polygon points="0,-38 -9,-20 9,-20" fill="${c}"${st}/>${eu}</g>`;
+  else corpo = `<ellipse cx="0" cy="9" rx="35" ry="17" fill="${c}"${st}${dash}/>`;
+  return `<g fill-opacity="${ghost ? .55 : 1}">${corpo}${cabeca}${extra}${nariz}${eu}</g>`;
 }
 function miniSVG(dolls, opts = {}){
   const sc = opts.scene || 'chao';
@@ -429,8 +457,8 @@ function miniSVG(dolls, opts = {}){
   if (!opts.semBancada) s += `<line x1="0" x2="100" y1="100" y2="100" style="stroke:${ln}" stroke-width=".4" stroke-dasharray="1.5 1"/>`;
   dolls.forEach(d => {
     if (opts.semBancada && d.y >= 1) return;
-    const k = 0.115 * (TAM[d.cat] || 1);
-    s += `<g transform="translate(${(d.x * 100).toFixed(2)} ${(d.y * 100).toFixed(2)}) rotate(${d.a}) scale(${k})">${shape(d.cat)}</g>`;
+    const k = 0.115 * escala(d);
+    s += `<g transform="translate(${(d.x * 100).toFixed(2)} ${(d.y * 100).toFixed(2)}) rotate(${d.a}) scale(${k})">${shape(d.cat, figDe(d))}</g>`;
     s += `<text x="${(d.x * 100).toFixed(2)}" y="${(d.y * 100 + 8.2).toFixed(2)}" font-size="3.3" text-anchor="middle" fill="currentColor" font-family="system-ui,sans-serif" paint-order="stroke" style="stroke:${bg}" stroke-width="1.2">${esc(d.label.length > 22 ? d.label.slice(0, 21) + '…' : d.label)}</text>`;
   });
   return s + '</svg>';
@@ -462,7 +490,7 @@ const quem = d => d && d.cat === 'eu' ? 'Você' : nome(d);
 const quemObj = d => d && d.cat === 'eu' ? 'você' : nome(d);
 function setD(id, x, y, a){ const d = byId(id); if (!d) return; if (x != null) d.x = cl(x, .06, .94); if (y != null) d.y = cl(y, .06, .95); if (a != null) d.a = norm(a); }
 function faceTo(id, tid){ const d = byId(id), t = byId(tid); if (!d || !t) return; d.a = norm(Math.atan2(t.x - d.x, -(t.y - d.y)) * 180 / Math.PI); }
-function addD(label, cat, x, y){ const id = uid(); S.reps.push({id, k:'x', label, cat, extra:true}); S.dolls.push({id, label, cat, x:cl(x, .06, .94), y:cl(y, .06, .95), a:0}); return id; }
+function addD(label, cat, x, y){ const id = uid(); S.reps.push({id, k:'x', label, cat, extra:true}); S.dolls.push({id, label, cat, fig:figPadrao(null, cat, label), x:cl(x, .06, .94), y:cl(y, .06, .95), a:0}); return id; }
 function frente(a, b){ const A = byId(a), B = byId(b); if (!A || !B) return; const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2; let ux = B.x - A.x, uy = B.y - A.y; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L; setD(a, mx - ux * .1, my - uy * .1); setD(b, mx + ux * .1, my + uy * .1); faceTo(a, b); faceTo(b, a); }
 function atras(euId, ids, dd = .17){ const e = byId(euId); if (!e) return; const [fx, fy] = fac(e); const px = -fy, py = fx; ids.forEach((id, i) => { const off = ids.length === 1 ? 0 : (i === 0 ? -.09 : .09); setD(id, e.x - fx * dd + px * off, e.y - fy * dd + py * off, e.a); }); }
 function paisJuntos(paiId, maeId, euId){
@@ -595,7 +623,7 @@ function buildReps(){
   const rem = new Set(S.removidos);
   const sug = [];
   specs.forEach(s => { const r = specToRep(s); r.id = 'r_' + slug(r.k === 'tema' ? 'tema' : r.k + '_' + r.label); if (rem.has(r.id) && r.cat !== 'eu') return; if (!sug.some(x => x.id === r.id)) sug.push(r); });
-  sug.forEach(r => { const o = S.reps.find(x => x.id === r.id); if (o && o.renamed){ r.label = o.label; r.renamed = true; } });
+  sug.forEach(r => { const o = S.reps.find(x => x.id === r.id); if (o && o.renamed){ r.label = o.label; r.renamed = true; } if (o && o.figSet){ r.fig = o.fig; r.figSet = true; } });
   const extras = S.reps.filter(r => r.extra && !sug.some(x => x.id === r.id));
   S.reps = [...sug, ...extras].slice(0, 12);
 }
@@ -603,15 +631,15 @@ function trayPos(i, n){ const row = i < 6 ? 0 : 1, perRow = row ? n - 6 : Math.m
 function ensureDolls(){
   const old = new Map(S.dolls.map(d => [d.id, d]));
   const n = S.reps.length;
-  S.dolls = S.reps.map((r, i) => { const o = old.get(r.id); if (o){ o.label = r.label; o.cat = r.cat; return o; } const p = trayPos(i, n); return {id:r.id, label:r.label, cat:r.cat, x:p.x, y:p.y, a:0}; });
+  S.dolls = S.reps.map((r, i) => { const o = old.get(r.id); const fig = figDe(r); if (o){ o.label = r.label; o.cat = r.cat; o.fig = fig; return o; } const p = trayPos(i, n); return {id:r.id, label:r.label, cat:r.cat, fig, x:p.x, y:p.y, a:0}; });
   if (S.sel && !byId(S.sel)) S.sel = null;
 }
 
 /* ---------- campo interativo ---------- */
 function dollHTML(d, interactive){
   const tray = d.y >= 1;
-  const s = (TAM[d.cat] || 1);
-  return `<div class="doll${tray ? ' tray-d' : ''}${S.sel === d.id && interactive ? ' sel' : ''}" data-id="${d.id}" style="left:${(d.x * 100).toFixed(2)}%;top:${(d.y / H * 100).toFixed(2)}%;--s:${tray ? s * .85 : s}" ${interactive ? `tabindex="0" role="button" aria-label="${esc(d.label)}, ${tray ? 'na bancada' : direcao(d.a)}"` : 'aria-hidden="true"'}><div class="rot" style="transform:rotate(${d.a}deg)"><svg viewBox="-50 -50 100 100">${shape(d.cat)}</svg>${S.sel === d.id && interactive ? '<span class="handle" data-h aria-hidden="true"></span>' : ''}</div><span class="lbl">${esc(d.label)}</span></div>`;
+  const s = escala(d);
+  return `<div class="doll${tray ? ' tray-d' : ''}${S.sel === d.id && interactive ? ' sel' : ''}" data-id="${d.id}" style="left:${(d.x * 100).toFixed(2)}%;top:${(d.y / H * 100).toFixed(2)}%;--s:${tray ? s * .85 : s}" ${interactive ? `tabindex="0" role="button" aria-label="${esc(d.label)} (${FIGS[figDe(d)].n.toLowerCase()}), ${tray ? 'na bancada' : direcao(d.a)}"` : 'aria-hidden="true"'}><div class="rot" style="transform:rotate(${d.a}deg)"><svg viewBox="-50 -50 100 100">${shape(d.cat, figDe(d))}</svg>${S.sel === d.id && interactive ? '<span class="handle" data-h aria-hidden="true"></span>' : ''}</div><span class="lbl">${esc(d.label)}</span></div>`;
 }
 function boardHTML(){
   if (S.view === '3d' && webglOK()) return `<div class="board3d sc-${S.scene}" id="campo3d" aria-label="Campo em 3D. Arraste um boneco para mover; arraste o fundo para girar a câmera."><p class="hint">Carregando o 3D…</p></div>`;
@@ -630,6 +658,7 @@ function selPanelHTML(){
   const others = S.dolls.filter(o => o !== d && o.y < 1).map(o => `<option value="${o.id}">${esc(o.label)}</option>`).join('');
   return `<div class="selp"><div><strong>${esc(d.label)}</strong> <span class="mute" id="dirtxt">${d.y >= 1 ? 'na bancada' : direcao(d.a)}</span></div>
     <div class="row"><button data-act="rot" data-v="-45" aria-label="Girar 45 graus à esquerda">↺ 45°</button><button data-act="rot" data-v="45" aria-label="Girar 45 graus à direita">↻ 45°</button><button data-act="rot" data-v="180">Virar de costas</button></div>
+    <label>Figura${figSelect('id="figSel"', figDe(d), d.label)}</label>
     <label>Direção do olhar<input type="range" id="ang" min="0" max="355" step="5" value="${norm(Math.round(d.a / 5) * 5)}"></label>
     ${others ? `<label>Olhar para<select id="olhar"><option value="">escolha um boneco…</option>${others}</select></label>` : ''}
     <div class="row"><button data-act="bancada">Voltar para a bancada</button><button data-act="desel" class="link">Fechar</button></div></div>`;
@@ -754,10 +783,11 @@ V.perguntas = () => {
   ${[...t.qs, QCOMUM].map(q => `<div class="q"><p>${q.t}</p>${seg('resp', q.id, S.answers[q.id], [['sim','Sim'],['nao','Não'],['ns','Não sei']])}</div>`).join('')}
   <div class="actions"><button data-act="ir" data-to="tema">Voltar</button><button class="primary" data-act="ir" data-to="bonecos">Ver os bonecos sugeridos</button></div>`;
 };
+function figSelect(attr, atual, nome){ return `<select ${attr} class="figsel" aria-label="Figura de ${esc(nome)}">${Object.entries(FIGS).map(([k, v]) => `<option value="${k}"${k === atual ? ' selected' : ''}>${v.n}</option>`).join('')}</select>`; }
 V.bonecos = () => {
   const grupos = [...new Set(LIB.map(l => l.g))];
-  return `<h2>Quem entra no campo</h2><p>Sugestão a partir do tema e das suas respostas. Tire quem não fizer sentido e acrescente quem faltar. Você não precisa saber nada sobre a pessoa para colocá-la. Pode renomear (ex.: "Avó Maria").</p>
-  <ul class="reps">${S.reps.map(r => `<li><svg class="sw" viewBox="-50 -50 100 100" aria-hidden="true">${shape(r.cat)}</svg><input type="text" data-rep="${r.id}" value="${esc(r.label)}" maxlength="28" aria-label="Nome do boneco (${CATNOME[r.cat]})">${r.cat === 'eu' ? '<span class="mute small">você</span>' : `<button data-act="rem" data-id="${r.id}" aria-label="Tirar ${esc(r.label)}">Tirar</button>`}</li>`).join('')}</ul>
+  return `<h2>Quem entra no campo</h2><p>Sugestão a partir do tema e das suas respostas. Tire quem não fizer sentido e acrescente quem faltar. Em cada boneco você escolhe a figura: homem, mulher, criança, bebê ou uma forma para o que não é pessoa. Adultos são maiores, crianças e bebês menores, como nos bonecos de mesa. Você não precisa saber nada sobre a pessoa para colocá-la. Pode renomear (ex.: "Avó Maria").</p>
+  <ul class="reps">${S.reps.map(r => `<li><svg class="sw" viewBox="-50 -50 100 100" aria-hidden="true">${shape(r.cat, figDe(r))}</svg><input type="text" data-rep="${r.id}" value="${esc(r.label)}" maxlength="28" aria-label="Nome do boneco (${CATNOME[r.cat]})">${figSelect('data-fig="' + r.id + '"', figDe(r), r.label)}${r.cat === 'eu' ? '<span class="mute small">você</span>' : `<button data-act="rem" data-id="${r.id}" aria-label="Tirar ${esc(r.label)}">Tirar</button>`}</li>`).join('')}</ul>
   <p class="small mute">${S.reps.length} de 12 bonecos.</p>
   <details ${S.reps.length < 3 ? 'open' : ''}><summary>Acrescentar bonecos</summary>
     ${grupos.map(g => `<div class="grp"><h4>${g}</h4><div class="chips">${LIB.filter(l => l.g === g && l.k !== 'eu').map(l => `<button class="chip" data-act="addlib" data-k="${l.k}">+ ${l.label}</button>`).join('')}</div></div>`).join('')}
@@ -779,7 +809,7 @@ V.sentir = () => {
   const P = S.dolls.filter(d => d.y < 1);
   return `<h2>Sinta cada lugar</h2><div class="mini">${miniSVG(S.dolls, {scene:S.scene})}</div>
   <p>Olhe para o campo. Coloque-se por um momento no lugar de cada boneco e pergunte: como seria estar ali, olhando para onde ele olha? Marque o que vier primeiro. Pode pular quem não disser nada.</p>
-  ${P.map(d => `<div class="feel"><b><svg class="sw" viewBox="-50 -50 100 100" aria-hidden="true">${shape(d.cat)}</svg>${esc(d.label)}</b><div class="chips">${SENT.map(s => `<button class="chip" data-act="feel" data-id="${d.id}" data-v="${s}" aria-pressed="${(S.feel[d.id] || []).includes(s)}">${s}</button>`).join('')}</div></div>`).join('')}
+  ${P.map(d => `<div class="feel"><b><svg class="sw" viewBox="-50 -50 100 100" aria-hidden="true">${shape(d.cat, figDe(d))}</svg>${esc(d.label)}</b><div class="chips">${SENT.map(s => `<button class="chip" data-act="feel" data-id="${d.id}" data-v="${s}" aria-pressed="${(S.feel[d.id] || []).includes(s)}">${s}</button>`).join('')}</div></div>`).join('')}
   <div class="actions"><button data-act="ir" data-to="campo">Ajustar o campo</button><button class="primary" data-act="ir" data-to="leitura">Ver a leitura</button></div>`;
 };
 V.leitura = () => {
@@ -840,7 +870,7 @@ function resumoTxt(o){
   return L.join('\n');
 }
 function snapshotSessao(){
-  return {id:S.salvo || uid(), data:Date.now(), tema:S.tema, questao:S.questao, intencao:S.intencao, scene:S.scene, before:S.before, dolls:S.dolls.map(d => ({label:d.label, cat:d.cat, x:d.x, y:d.y, a:d.a})), leitura:S.leitura0 || S.leitura, applied:S.applied, notas:S.notas, feelAfter:S.feelAfter};
+  return {id:S.salvo || uid(), data:Date.now(), tema:S.tema, questao:S.questao, intencao:S.intencao, scene:S.scene, before:S.before, dolls:S.dolls.map(d => ({label:d.label, cat:d.cat, fig:figDe(d), x:d.x, y:d.y, a:d.a})), leitura:S.leitura0 || S.leitura, applied:S.applied, notas:S.notas, feelAfter:S.feelAfter};
 }
 V.fim = () => {
   const t = temaAtual();
@@ -924,9 +954,94 @@ function praticasHTML(){
   ${PRATICAS.map(x => `<details><summary><b>${esc(x.t)}</b> · <span class="mute">${esc(x.d)}</span></summary><ol>${x.p.map(y => `<li>${esc(y)}</li>`).join('')}</ol><p class="small mute">Base: ${esc(x.f)}.</p></details>`).join('')}
   </div>`;
 }
+/* ---------- cópia de segurança do diário ---------- */
+const BK = {persist:null};
+async function pedirPersistencia(){
+  try {
+    if (!navigator.storage || !navigator.storage.persist) { BK.persist = 'sem'; return; }
+    BK.persist = (await navigator.storage.persisted()) || (await navigator.storage.persist()) ? 'sim' : 'nao';
+  } catch(e){ BK.persist = 'sem'; }
+  if (S.tab === 'diario') render();
+}
+function limparItem(o){
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const id = String(o.id || '');
+  if (!/^[\w-]{1,60}$/.test(id)) return null;
+  const n = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
+  const str = v => (typeof v === 'string') ? v.slice(0, 4000) : '';
+  const dolls = Array.isArray(o.dolls) ? o.dolls.slice(0, 60).map(d => ({label:str(d && d.label).slice(0, 80) || '?', cat:(d && CORES[d.cat]) ? d.cat : 'elemento', fig:(d && FIGS[d.fig]) ? d.fig : undefined, x:cl(n(d && d.x), 0, 1), y:cl(n(d && d.y), 0, H), a:n(d && d.a) % 360})) : [];
+  const r = {id, data:n(o.data) || Date.now(), tema:str(o.tema), questao:str(o.questao), intencao:str(o.intencao), scene:['chao','mesa','agua'].includes(o.scene) ? o.scene : 'chao', dolls,
+    leitura:Array.isArray(o.leitura) ? o.leitura.slice(0, 40).map(x => ({id:str(x && x.id), ordem:str(x && x.ordem), titulo:str(x && x.titulo), texto:str(x && x.texto), frases:Array.isArray(x && x.frases) ? x.frases.map(str) : []})) : [],
+    applied:Array.isArray(o.applied) ? o.applied.map(str) : [],
+    notas:(o.notas && typeof o.notas === 'object' && !Array.isArray(o.notas)) ? Object.fromEntries(Object.entries(o.notas).slice(0, 200).map(([k, v]) => [String(k).slice(0, 400), cl(n(v), 0, 5)])) : {},
+    feelAfter:str(o.feelAfter)};
+  for (const k of Object.keys(o)) if (!(k in r) && !['before'].includes(k)) { try { const v = JSON.parse(JSON.stringify(o[k])); if (typeof v === 'string' || typeof v === 'number' || Array.isArray(v) || (v && typeof v === 'object')) r[k] = v; } catch(e){} }
+  try { resumoTxt(r); miniSVG(r.dolls, {scene:r.scene}); } catch(e){ return null; }
+  return r;
+}
+function dataArq(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function salvarArquivo(nome, conteudo){
+  if (window.claude && typeof window.claude.use === 'function'){
+    let dl = null;
+    try { dl = await window.claude.use('downloads'); } catch(e){ dl = null; }
+    if (dl){ try { await dl.save({filename:nome, data:conteudo}); return 'ok'; } catch(e){ return 'recusado'; } }
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([conteudo], {type:'application/json'}));
+    const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return 'ok';
+  } catch(e){ return 'erro'; }
+}
+async function exportarDiario(){
+  const lista = store.get(K_DIARIO) || [];
+  if (!lista.length) return msg('O diário está vazio. Não há o que copiar.');
+  const conteudo = JSON.stringify({app:'autoconstelacao', formato:1, exportado:new Date().toISOString(), diario:lista}, null, 1);
+  const nome = 'diario-autoconstelacao-' + dataArq() + '.json';
+  msg('Gerando a cópia...');
+  const r = await salvarArquivo(nome, conteudo);
+  if (r === 'recusado') return msg('A cópia não foi salva.');
+  if (r !== 'ok') return msg('Não consegui gerar o arquivo neste navegador.');
+  store.set(K_COPIA, {data:Date.now(), n:lista.length});
+  if (S.tab === 'diario') render();
+  msg('Cópia baixada: ' + nome + '. Guarde em um lugar seguro (Google Drive, e-mail para você mesmo, pendrive).');
+}
+function importarDiario(file){
+  if (!file) return;
+  if (file.size > 5e6) return msg('Esse arquivo é grande demais para ser um diário.');
+  const fr = new FileReader();
+  fr.onload = () => {
+    let dados; try { dados = JSON.parse(fr.result); } catch(e){ return msg('Esse arquivo não é uma cópia do diário.'); }
+    const itens = Array.isArray(dados) ? dados : (dados && Array.isArray(dados.diario) ? dados.diario : null);
+    if (!itens) return msg('Esse arquivo não é uma cópia do diário.');
+    const lista = store.get(K_DIARIO) || [], ids = new Set(lista.map(x => x.id));
+    let novos = 0, iguais = 0, ruins = 0;
+    itens.slice(0, 2000).forEach(x => { const c = limparItem(x); if (!c) { ruins++; return; } if (ids.has(c.id)) { iguais++; return; } ids.add(c.id); lista.push(c); novos++; });
+    lista.sort((a, b) => a.data - b.data);
+    if (!store.set(K_DIARIO, lista)) return msg('Não consegui gravar neste navegador (pouco espaço?).');
+    render();
+    msg(`Restaurado: ${novos} ${novos === 1 ? 'constelação nova' : 'constelações novas'}` + (iguais ? `, ${iguais} já ${iguais === 1 ? 'estava' : 'estavam'} aqui` : '') + (ruins ? `, ${ruins} ignorada(s) por estarem com defeito` : '') + '.');
+  };
+  fr.onerror = () => msg('Não consegui ler o arquivo.');
+  fr.readAsText(file);
+}
+function copiaHTML(lista){
+  const c = store.get(K_COPIA);
+  const ultima = lista.length ? Math.max(...lista.map(x => x.data || 0)) : 0;
+  const velha = lista.length && (!c || c.data < ultima || Date.now() - c.data > 30 * 864e5);
+  const quando = c ? new Date(c.data).toLocaleDateString('pt-BR') : null;
+  const pers = BK.persist === 'sim' ? 'O navegador aceitou guardar estes dados de forma duradoura.' : BK.persist === 'nao' ? 'O navegador ainda pode apagar estes dados se faltar espaço, por isso a cópia é importante.' : '';
+  return `<div class="card copia"><h3>Cópia de segurança</h3>
+  <p class="small">O diário fica só neste aparelho e some se o navegador for limpo. Baixe uma cópia de tempos em tempos e guarde onde quiser. Para levar a outro aparelho, use "Restaurar" lá: o que já existe não é duplicado.</p>
+  <p class="small"><b>Última cópia:</b> ${quando ? quando + (c.n ? ` (${c.n} ${c.n === 1 ? 'constelação' : 'constelações'})` : '') : 'nunca'}.${velha ? ' <span class="alerta">Há constelações sem cópia. Vale baixar agora.</span>' : ''}</p>
+  ${pers ? `<p class="small mute">${pers}</p>` : ''}
+  <div class="actions"><button class="primary" data-act="exportar" ${lista.length ? '' : 'disabled'}>Baixar cópia (.json)</button><label class="btn" for="arqDiario">Restaurar de um arquivo</label><input type="file" id="arqDiario" accept=".json,application/json" hidden></div>
+  <p class="msg small" id="msg" role="status" aria-live="polite"></p></div>`;
+}
 function diarioHTML(){
   const lista = store.get(K_DIARIO) || [];
   return `<h1>Meu diário</h1><p class="small mute">Fica guardado só neste navegador, neste aparelho.</p>
+  ${copiaHTML(lista)}
   ${lista.length ? lista.slice().reverse().map(o => { const t = TEMAS.find(x => x.id === o.tema); return `<div class="diario-item"><b>${esc(t ? t.nome : 'Tema')}</b> <span class="mute small">${new Date(o.data).toLocaleString('pt-BR')}</span>${o.questao ? `<p>${esc(o.questao)}</p>` : ''}
     <details><summary>Abrir</summary><div class="mini">${miniSVG(o.dolls || [], {scene:o.scene})}</div><pre class="sum">${esc(resumoTxt(o))}</pre></details>
     <div class="row"><button data-act="apagar" data-id="${o.id}">Apagar esta</button></div></div>`; }).join('') : '<p>Nenhuma constelação salva ainda.</p>'}
@@ -1011,20 +1126,42 @@ function make3D(T, OC, box){
     const body = new T.Group();
     const nose = (y, z) => { const n = new T.Mesh(G(new T.ConeGeometry(.1, .3, 12)), dark); n.rotation.x = -Math.PI / 2; n.position.set(0, y, z); body.add(n); };
     let top = 2;
-    if (d.cat === 'elemento'){
-      const b = new T.Mesh(G(new T.BoxGeometry(.9, .9, .9)), m); b.position.y = .45; body.add(b); nose(.55, -.6); top = 1.35;
-    } else if (d.cat === 'tema'){
-      const o = new T.Mesh(G(new T.OctahedronGeometry(.62)), m); o.position.y = .8; body.add(o); nose(.8, -.68); top = 1.75;
+    const fig = figDe(d);
+    const hair = new T.MeshStandardMaterial({color:0x3a2a20, roughness:.8, transparent:ghost, opacity:ghost ? .5 : 1});
+    const add = (geo, mat, x, y, z, sx, sy, sz) => { const o = new T.Mesh(G(geo), mat); o.position.set(x, y, z); if (sx) o.scale.set(sx, sy, sz); body.add(o); return o; };
+    if (fig === 'forma' && d.cat === 'tema'){
+      add(new T.OctahedronGeometry(.62), m, 0, .8, 0); nose(.8, -.68); top = 1.75;
+    } else if (fig === 'forma'){
+      add(new T.BoxGeometry(.9, .9, .9), m, 0, .45, 0); nose(.55, -.6); top = 1.35;
+    } else if (fig === 'bebe'){
+      add(new T.CylinderGeometry(.42, .46, .1, 28), m, 0, .05, 0);
+      add(new T.SphereGeometry(.42, 24, 16), m, 0, .5, 0, 1, .95, 1);
+      add(new T.SphereGeometry(.34, 24, 16), m, 0, 1.06, 0);
+      nose(1.04, -.38); top = 1.5;
     } else {
-      const base = new T.Mesh(G(new T.CylinderGeometry(.48, .52, .12, 28)), m); base.position.y = .06; body.add(base);
-      const torso = new T.Mesh(G(new T.CylinderGeometry(.28, .42, 1.0, 24)), m); torso.position.y = .62; body.add(torso);
-      const sh = new T.Mesh(G(new T.SphereGeometry(.31, 20, 12)), m); sh.scale.set(1.35, .55, .9); sh.position.y = 1.1; body.add(sh);
-      const head = new T.Mesh(G(new T.SphereGeometry(.3, 24, 16)), m); head.position.y = 1.48; body.add(head);
-      nose(1.46, -.34);
+      const kid = fig === 'menino' || fig === 'menina' || fig === 'crianca';
+      const hs = kid ? 1.25 : 1;
+      add(new T.CylinderGeometry(.48, .52, .12, 28), m, 0, .06, 0);
+      if (fig === 'homem' || fig === 'menino'){
+        add(new T.BoxGeometry(.66, 1.0, .4), m, 0, .62, 0);
+        add(new T.BoxGeometry(.98, .2, .46), m, 0, 1.12, 0);
+      } else if (fig === 'mulher' || fig === 'menina'){
+        add(new T.CylinderGeometry(.2, .56, 1.04, 28), m, 0, .62, 0);
+        add(new T.SphereGeometry(.28, 20, 12), m, 0, 1.12, 0, 1.15, .5, .85);
+      } else {
+        add(new T.CylinderGeometry(.28, .42, 1.0, 24), m, 0, .62, 0);
+        add(new T.SphereGeometry(.31, 20, 12), m, 0, 1.1, 0, 1.35, .55, .9);
+      }
+      const head = add(new T.SphereGeometry(.3, 24, 16), m, 0, 1.48, 0, hs, hs, hs);
+      if (fig === 'mulher' || fig === 'menina'){
+        add(new T.SphereGeometry(.31, 24, 16), hair, 0, 1.5, .08, hs, hs * 1.02, hs);
+        add(new T.CylinderGeometry(.2 * hs, .26 * hs, .42, 20), hair, 0, 1.28, .16);
+      }
+      nose(1.46, -.3 * hs - .04);
       if (d.cat === 'eu'){ const halo = new T.Mesh(G(new T.TorusGeometry(.6, .05, 8, 40)), new T.MeshStandardMaterial({color:0xf2c14e, emissive:0x8a5a00, emissiveIntensity:.4})); halo.rotation.x = Math.PI / 2; halo.position.y = .08; body.add(halo); }
-      top = 2.1;
+      top = 1.48 + .3 * hs + .3;
     }
-    const k = TAM[d.cat] || 1;
+    const k = escala(d);
     body.scale.setScalar(k);
     const g = new T.Group(); g.add(body);
     body.traverse(o => { if (o.isMesh){ o.castShadow = true; o.userData.id = d.id; } });
@@ -1034,7 +1171,7 @@ function make3D(T, OC, box){
     const st = pv || d;
     g.position.set((st.x - .5) * 10, 0, (st.y - .5) * 10);
     body.rotation.y = -st.a * Math.PI / 180;
-    g.userData = {id:d.id, body, sel, lb, lab:d.label, cat:d.cat, tx:0, tz:0, ta:0, ph:Math.random() * 6};
+    g.userData = {id:d.id, body, sel, lb, lab:d.label, cat:d.cat, fig:figDe(d), tx:0, tz:0, ta:0, ph:Math.random() * 6};
     scene.add(g); groups.set(d.id, g);
     return g;
   }
@@ -1044,7 +1181,7 @@ function make3D(T, OC, box){
     [...groups.values()].forEach(g => { if (!ids.has(g.userData.id)) removeG(g); });
     S.dolls.forEach(d => {
       let g = groups.get(d.id);
-      if (g && (g.userData.lab !== d.label || g.userData.cat !== d.cat)){ removeG(g); g = null; }
+      if (g && (g.userData.lab !== d.label || g.userData.cat !== d.cat || g.userData.fig !== figDe(d))){ removeG(g); g = null; }
       if (!g) g = build(d);
       const u = g.userData; u.tx = (d.x - .5) * 10; u.tz = (d.y - .5) * 10; u.ta = -d.a * Math.PI / 180;
       u.sel.visible = S.sel === d.id;
@@ -1232,6 +1369,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'apagar'){ const lista = (store.get(K_DIARIO) || []).filter(x => x.id !== b.dataset.id); store.set(K_DIARIO, lista); if (S.salvo === b.dataset.id) S.salvo = null; return render(); }
+  if (a === 'exportar') return exportarDiario();
   if (a === 'apagartudo'){ if (!confirmApagar){ confirmApagar = true; return render(); } confirmApagar = false; store.del(K_DIARIO); S.salvo = null; return render(); }
 });
 document.addEventListener('input', e => {
@@ -1244,6 +1382,9 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'olhar' && t.value){ const d = byId(S.sel); if (!d) return; pushHist(); faceTo(d.id, t.value); refreshBoard(); save(); }
   if (t.id === 'ang'){ refreshBoard(); }
+  if (t.dataset && t.dataset.fig && FIGS[t.value]){ const r = S.reps.find(x => x.id === t.dataset.fig); if (r){ r.fig = t.value; r.figSet = true; const d = byId(r.id); if (d) d.fig = t.value; save(); render(); } return; }
+  if (t.id === 'figSel' && FIGS[t.value]){ const d = byId(S.sel); if (!d) return; d.fig = t.value; const r = S.reps.find(x => x.id === d.id); if (r){ r.fig = t.value; r.figSet = true; } refreshBoard(); save(); return; }
+  if (t.id === 'arqDiario'){ importarDiario(t.files && t.files[0]); t.value = ''; }
 });
 
 function start(data){
@@ -1251,6 +1392,7 @@ function start(data){
   if (src && src.v === 1){ S = Object.assign(novo(), src); S.hist = S.hist || []; }
   if (S.stop && !['crise','violencia','tema','texto'].includes(S.stop)) S.stop = null;
   render();
+  pedirPersistencia();
 }
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S);
 (window.claude && window.claude.hot && window.claude.hot.ready) ? window.claude.hot.ready(start) : start((window.claude && window.claude.hot && window.claude.hot.data) || {});
